@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens. Change the accent here and it updates everywhere. */
+@theme {
+  --color-bg: #0b0b0f;
+  --color-surface: #14141a;
+  --color-surface-2: #1c1c24;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-fg: #ededf0;
+  --color-muted: #9a9aa5;
+  --color-accent: #c8ff3c;
+  --color-accent-ink: #0b0b0f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-bg);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    url("/noise.png"),
+    radial-gradient(60rem 40rem at 85% -10%, rgb(200 255 60 / 0.07), transparent 60%),
+    radial-gradient(50rem 40rem at -10% 30%, rgb(120 110 255 / 0.05), transparent 60%),
+    var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Film grain = the small noise.png tile in the body background above.
+ * Not a fixed full-screen overlay with an SVG filter: that version cost ~400 ms of
+ * main-thread time on load in a throttled trace.
+ */
+
+/* Hide the system cursor only while the custom one is active (mouse devices). */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
