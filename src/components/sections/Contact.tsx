@@ -46,7 +46,18 @@ export function Contact() {
       </div>
       <footer className="mt-auto flex flex-col justify-between gap-2 border-t border-line pt-8 text-xs text-muted sm:flex-row">
         <span>© {profile.name}</span>
-        <span>Built with Next.js, React Three Fiber and GSAP.</span>
+        <span>
+          Built with Next.js, React Three Fiber and GSAP. 3D body and animations by{" "}
+          <a
+            href="https://quaternius.com/packs/universalbasecharacters.html"
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-line underline-offset-4 hover:text-fg"
+          >
+            Quaternius
+          </a>{" "}
+          (CC0).
+        </span>
       </footer>
     </section>
   );

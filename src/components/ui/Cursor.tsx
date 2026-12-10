@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import { useFinePointer, useReducedMotion } from "@/lib/useReducedMotion";
 
 /**
- * Dot follows the mouse exactly; the ring trails behind and grows over links and the character.
+ * Dot and ring sit exactly on the mouse; the ring grows over links and the character.
  * Only on devices with a real mouse, and never with reduced motion.
  */
 export function Cursor() {
@@ -17,19 +17,19 @@ export function Cursor() {
   useEffect(() => {
     if (!enabled) return;
     document.documentElement.classList.add("has-custom-cursor");
-    const pos = { x: -100, y: -100 };
-    const ringPos = { x: -100, y: -100 };
     let hovering = false;
     let visible = false;
     let raf = 0;
+    const place = (el: HTMLElement, x: number, y: number) => {
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    };
 
     const onMove = (e: PointerEvent) => {
-      pos.x = e.clientX;
-      pos.y = e.clientY;
+      // Moved right here, not in an animation loop, so a slow 3D frame can't make them lag.
+      place(dot.current!, e.clientX, e.clientY);
+      place(ring.current!, e.clientX, e.clientY);
       if (!visible) {
         visible = true;
-        ringPos.x = pos.x;
-        ringPos.y = pos.y;
         dot.current!.style.opacity = ring.current!.style.opacity = "1";
       }
       const t = e.target as Element | null;
@@ -39,12 +39,9 @@ export function Cursor() {
       visible = false;
       dot.current!.style.opacity = ring.current!.style.opacity = "0";
     };
+    // Only the "grow on hover" state needs a loop: hovering the 3D character comes from the render loop, not a DOM event.
     const loop = () => {
-      ringPos.x += (pos.x - ringPos.x) * 0.18;
-      ringPos.y += (pos.y - ringPos.y) * 0.18;
       const big = hovering || useStore.getState().hoverCharacter;
-      dot.current!.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
-      ring.current!.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%)`;
       ring.current!.style.scale = big ? "1.8" : "1";
       ring.current!.dataset.big = String(big);
       raf = requestAnimationFrame(loop);

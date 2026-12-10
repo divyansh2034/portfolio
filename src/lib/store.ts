@@ -1,11 +1,7 @@
 import { create } from "zustand";
 
-export type SectionId = "hero" | "about" | "experience" | "work" | "projects" | "skills" | "contact";
-
 type State = {
-  /** Section currently in the middle of the viewport. Drives camera + character placement. */
-  section: SectionId;
-  /** True once the 3D scene has rendered its first frame (hides the loader). */
+  /** True once the 3D character has loaded and rendered (hides the loader, fades the canvas in). */
   sceneReady: boolean;
   /** Character is off-screen and settled, so the canvas can stop rendering. */
   parked: boolean;
@@ -13,8 +9,7 @@ type State = {
   hoverCharacter: boolean;
   /** Gyroscope state on touch devices. */
   gyro: "unknown" | "needs-permission" | "on" | "unavailable";
-  setSection: (s: SectionId) => void;
-  set: (p: Partial<Omit<State, "set" | "setSection">>) => void;
+  set: (p: Partial<Omit<State, "set">>) => void;
 };
 
 /**
@@ -22,11 +17,9 @@ type State = {
  * useStore.getState(), which never re-renders React. Context would re-render every consumer.
  */
 export const useStore = create<State>((set) => ({
-  section: "hero",
   sceneReady: false,
   parked: false,
   hoverCharacter: false,
   gyro: "unknown",
-  setSection: (section) => set({ section }),
   set: (p) => set(p),
 }));

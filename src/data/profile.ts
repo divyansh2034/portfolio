@@ -36,6 +36,13 @@ export const profile = {
   location: "Bengaluru",
   tagline: "I build and ship mobile and full-stack products that real people use.",
 
+  /** Short facts that float in while you scroll through the 3D intro. Restated from Experience below. */
+  highlights: [
+    { label: "React Native", text: "Own the expense-management app for 30K+ employees, from design to release." },
+    { label: "Kalman filter", text: "GPS reimbursements that pay for the route actually travelled." },
+    { label: "IISc research", text: "Financial fraud detection; helped improve model accuracy up to 92%." },
+  ],
+
   /** Set `available: true` after you put a phone-free resume at public/resume.pdf. */
   resume: { href: "/resume.pdf", available: false },
 

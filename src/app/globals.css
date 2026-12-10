@@ -18,6 +18,9 @@
 html {
   background: var(--color-bg);
   color-scheme: dark;
+  /* Native smooth scrolling for nav links; the fixed nav is 4rem tall. */
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
 }
 
 body {

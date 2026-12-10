@@ -9,9 +9,6 @@ import { useStore } from "@/lib/store";
 const loadScene = () => import("./Scene");
 const Scene = dynamic(loadScene, { ssr: false });
 
-/** Start the 3D after this long even if the visitor never moves, taps or scrolls. */
-const FALLBACK_MS = 4000;
-
 /** If WebGL fails (old device, disabled GPU), hide the loader and keep the page working. */
 class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -27,8 +24,7 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 /**
- * Mounts the 3D scene on the visitor's first interaction (or after a short fallback),
- * so the text and buttons are usable before three.js takes the main thread.
+ * Mounts the 3D scene once the page's text has painted.
  *
  * Why not test WebGL by creating a canvas context first: that throwaway context alone
  * cost ~1.3 s of main-thread time in a throttled trace. The error boundary covers failure instead.
@@ -52,23 +48,13 @@ export function SceneLoader() {
       };
     }
 
-    // Download the chunk now (network only, cheap), run it later.
-    const prefetch = window.setTimeout(() => void loadScene(), 0);
-    const events = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
-    const start = () => {
-      setLoad(true);
-      cleanupTriggers();
-    };
-    const timer = window.setTimeout(start, FALLBACK_MS);
-    const cleanupTriggers = () => {
-      window.clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, start));
-    };
-    events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
-
+    // Start right after the page has painted (or within 1 s), so the character is there
+    // almost immediately without delaying the text.
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = idle(() => setLoad(true), { timeout: 1000 });
     return () => {
-      window.clearTimeout(prefetch);
-      cleanupTriggers();
+      cancelIdle(id);
       stopPointer();
       stopGyro();
     };

@@ -8,7 +8,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Contact } from "@/components/sections/Contact";
 import { SceneLoader } from "@/components/three/SceneLoader";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { Cursor } from "@/components/ui/Cursor";
 
 /** Structured data so search engines understand this page is about a person. */
@@ -33,7 +33,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
       <SceneLoader />
-      <SmoothScroll />
+      <ScrollReveal />
       <Cursor />
       <Nav />
       <main id="main" className="relative z-10">
