@@ -54,7 +54,7 @@ export default function Scene() {
       const y = window.scrollY;
       const done = reduced
         ? (y - intro.top) / (intro.bottom - intro.top) // short hero: fade as it scrolls away
-        : smoothstep(introProgress(y), 0.9, 1);
+        : smoothstep(introProgress(y), 0.95, 1); // after the figure has dissolved (Figure.tsx) and the trail has had its shot
       const fade = 1 - Math.min(Math.max(done, 0), 1);
       if (fadeRef.current) fadeRef.current.style.opacity = String(fade);
       const park = fade < 0.001;

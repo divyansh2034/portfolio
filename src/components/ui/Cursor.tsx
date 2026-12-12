@@ -20,8 +20,12 @@ export function Cursor() {
     let hovering = false;
     let visible = false;
     let raf = 0;
+    // Position goes in the CSS `translate` property, not `transform`: the browser applies `scale`
+    // (the hover grow) after `transform`, so a scaled ring placed with `transform` had its position
+    // multiplied too and flew off-screen. `translate` + `scale` grows it around its own centre.
+    // Centred on the mouse with negative margins (half its size), not translate(-50%).
     const place = (el: HTMLElement, x: number, y: number) => {
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      el.style.translate = `${x}px ${y}px`;
     };
 
     const onMove = (e: PointerEvent) => {
@@ -40,10 +44,11 @@ export function Cursor() {
       dot.current!.style.opacity = ring.current!.style.opacity = "0";
     };
     // Only the "grow on hover" state needs a loop: hovering the 3D character comes from the render loop, not a DOM event.
+    // Over the figure the ring gets a dark fill: a thin lime ring on top of thin lime stripes disappears.
     const loop = () => {
-      const big = hovering || useStore.getState().hoverCharacter;
-      ring.current!.style.scale = big ? "1.8" : "1";
-      ring.current!.dataset.big = String(big);
+      const state = useStore.getState().hoverCharacter ? "figure" : hovering ? "link" : "none";
+      ring.current!.style.scale = state === "none" ? "1" : "1.8";
+      ring.current!.dataset.hover = state;
       raf = requestAnimationFrame(loop);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -63,13 +68,13 @@ export function Cursor() {
       <div
         ref={ring}
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[80] size-9 rounded-full border border-accent/70 opacity-0 data-[big=true]:bg-accent/10"
-        style={{ transition: "opacity .3s, background-color .3s, scale .3s" }}
+        className="pointer-events-none fixed top-0 left-0 z-[80] -mt-[18px] -ml-[18px] size-9 rounded-full border border-accent/70 opacity-0 data-[hover=figure]:border-accent data-[hover=figure]:bg-bg/75 data-[hover=link]:bg-accent/10"
+        style={{ transition: "opacity .3s, background-color .3s, border-color .3s, scale .3s" }}
       />
       <div
         ref={dot}
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[80] size-1.5 rounded-full bg-accent opacity-0 transition-opacity duration-300"
+        className="pointer-events-none fixed top-0 left-0 z-[80] -mt-[3px] -ml-[3px] size-1.5 rounded-full bg-accent opacity-0 transition-opacity duration-300"
       />
     </>
   );

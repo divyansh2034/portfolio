@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { CARD_TIMES } from "@/lib/introTimes";
 
 /**
  * Scroll animations (GSAP ScrollTrigger): content fading up into view, and the hero intro timeline. Renders nothing.
@@ -38,12 +39,25 @@ export function ScrollReveal() {
       });
       tl.to("[data-intro='hint']", { autoAlpha: 0, duration: 0.05 }, 0.02);
       tl.to("[data-intro='title']", { autoAlpha: 0, y: -70, duration: 0.07, ease: "power2.in" }, 0.04);
-      // [appears at, leaves at] for each card, timed to the camera shots in lib/choreo.ts
-      const CARD_TIMES = [[0.12, 0.28], [0.33, 0.47], [0.53, 0.64]];
+      tl.fromTo("[data-intro='progress']", { scaleY: 0 }, { scaleY: 1, ease: "none", duration: 1 }, 0);
+      tl.to("[data-intro='skip']", { autoAlpha: 0, duration: 0.04 }, 0.86);
+      // Key for the GPS trail on the floor: from the Kalman chapter (the last one) until the scene fades out.
+      tl.fromTo("[data-intro='legend']", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, CARD_TIMES[2][0]);
+      tl.to("[data-intro='legend']", { autoAlpha: 0, duration: 0.03 }, 0.95);
       gsap.utils.toArray<HTMLElement>("[data-intro-card]").forEach((card, i) => {
         const [inAt, outAt] = CARD_TIMES[i] ?? CARD_TIMES[CARD_TIMES.length - 1];
         tl.fromTo(card, { autoAlpha: 0, y: 50, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.04 }, inAt);
         tl.to(card, { autoAlpha: 0, y: -50, duration: 0.04, ease: "power2.in" }, outAt);
+      });
+      // The giant word behind the figure: fades in a little before its card and slides right to left
+      // the whole time it's up, so it moves against the camera and feels like it's in the scene.
+      gsap.utils.toArray<HTMLElement>("[data-intro-word]").forEach((word, i) => {
+        const [inAt, outAt] = CARD_TIMES[i] ?? CARD_TIMES[CARD_TIMES.length - 1];
+        const from = inAt - 0.04;
+        const to = outAt + 0.05;
+        tl.fromTo(word, { xPercent: 18 }, { xPercent: -18, ease: "none", duration: to - from }, from);
+        tl.fromTo(word, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, from);
+        tl.to(word, { autoAlpha: 0, duration: 0.05, ease: "power2.in" }, to - 0.05);
       });
       tl.set({}, {}, 1); // timeline length = 1, so positions above read as intro progress
     });

@@ -36,11 +36,15 @@ export const profile = {
   location: "Bengaluru",
   tagline: "I build and ship mobile and full-stack products that real people use.",
 
-  /** Short facts that float in while you scroll through the 3D intro. Restated from Experience below. */
+  /**
+   * Short facts that float in while you scroll through the 3D intro. Restated from Experience below.
+   * `big` is the giant outlined word drifting behind the figure for that chapter.
+   */
   highlights: [
-    { label: "React Native", text: "Own the expense-management app for 30K+ employees, from design to release." },
-    { label: "Kalman filter", text: "GPS reimbursements that pay for the route actually travelled." },
-    { label: "IISc research", text: "Financial fraud detection; helped improve model accuracy up to 92%." },
+    { big: "30K+", label: "React Native", text: "Own the expense-management app for 30K+ employees, from design to release." },
+    { big: "92%", label: "IISc research", text: "Financial fraud detection; helped improve model accuracy up to 92%." },
+    // Third on purpose: its chapter is the shot from behind him, where the GPS trail on the floor is in view.
+    { big: "Kalman", label: "Kalman filter", text: "GPS reimbursements that pay for the route actually travelled." },
   ],
 
   /** Set `available: true` after you put a phone-free resume at public/resume.pdf. */

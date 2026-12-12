@@ -29,6 +29,10 @@ export function makeLineMaterial(geometry: THREE.BufferGeometry, color: string, 
       uArmY: { value: box.min.y + size.y * 0.69 }, // arms are above this height in the rest pose
       uTime: { value: 0 },
       uScan: { value: 1 },
+      // Only the body between these two heights (0 = feet, 1 = top of head) is drawn.
+      // Animating them builds the figure up from the feet, and later dissolves it from the feet up.
+      uReveal: { value: 1.2 },
+      uDissolve: { value: 0 },
     },
     vertexShader: /* glsl */ `
       #include <common>
@@ -51,7 +55,7 @@ export function makeLineMaterial(geometry: THREE.BufferGeometry, color: string, 
     fragmentShader: /* glsl */ `
       uniform vec3 uLine;
       uniform vec3 uFill;
-      uniform float uDensity, uMinY, uHeight, uCenterX, uArmX, uArmY, uTime, uScan;
+      uniform float uDensity, uMinY, uHeight, uCenterX, uArmX, uArmY, uTime, uScan, uReveal, uDissolve;
       varying vec3 vRest;
       varying vec3 vNormal2;
       varying vec3 vView;
@@ -64,6 +68,9 @@ export function makeLineMaterial(geometry: THREE.BufferGeometry, color: string, 
       }
 
       void main() {
+        float h = (vRest.y - uMinY) / uHeight;
+        if (h > uReveal || h < uDissolve) discard;
+
         float side = abs(vRest.x - uCenterX);
         float arm = smoothstep(uArmX * 0.9, uArmX * 1.1, side) * step(uArmY, vRest.y);
         // Blend the two line patterns, not their coordinates: mixing coordinates squeezes
@@ -74,10 +81,14 @@ export function makeLineMaterial(geometry: THREE.BufferGeometry, color: string, 
         float rim = pow(1.0 - facing, 2.2);
 
         // A soft band of light that slowly travels up the body.
-        float h = (vRest.y - uMinY) / uHeight;
         float scan = (1.0 - smoothstep(0.0, 0.07, abs(fract(h * 0.6 - uTime * 0.08) - 0.5))) * uScan;
 
         vec3 col = uFill + uLine * (line * (0.55 + 0.45 * rim) + rim * 0.35 + scan * (0.08 + 0.5 * line));
+
+        // Hot, nearly white edge where the body is being drawn in or dissolved away.
+        float edge = 1.0 - smoothstep(0.0, 0.035, uReveal - h);
+        edge = max(edge, (1.0 - smoothstep(0.0, 0.035, h - uDissolve)) * step(0.001, uDissolve));
+        col = mix(col, mix(uLine, vec3(1.0), 0.6), edge);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });

@@ -8,6 +8,9 @@ import { input } from "@/lib/input";
 import { useStore } from "@/lib/store";
 import { makeLineMaterial } from "./lineMaterial";
 import { Floor, type FloorHandle } from "./Floor";
+import { Dust } from "./Dust";
+import { Trail, type TrailHandle } from "./Trail";
+import { introProgress } from "@/lib/choreo";
 
 /**
  * Body: "Superhero Male" from Universal Base Characters by Quaternius, CC0 1.0.
@@ -22,7 +25,12 @@ const ACCENT = "#c8ff3c";
 const FILL = "#0d0e12";
 const HEIGHT = 1.8; // world units
 
-const { damp, clamp } = THREE.MathUtils;
+const { damp, clamp, smoothstep } = THREE.MathUtils;
+
+/** Seconds the figure takes to build up from the feet when the scene first appears. */
+const REVEAL_DUR = 2.2;
+/** Height (0 = feet, 1 = top of head) above which the eyes and brows are drawn. */
+const HEAD_H = 0.9;
 
 type Clip =
   | "Idle_Loop"
@@ -51,8 +59,14 @@ const GAIT_DOWN = 0.7;
 /** Stays in a gait at least this long (seconds) before changing again. */
 const GAIT_HOLD = 0.35;
 const LOCOMOTION = new Set<string>(GAIT_CLIP.slice(1));
-/** How far the floor slides per scrolled pixel, so his steps match the ground. */
-const FLOOR_PER_PX = 0.0022;
+/**
+ * How far he has walked (world units) per pixel scrolled. Walked distance is tied to the scroll
+ * *position*, not added up from scroll movement: scrolling back up rewinds it, so he walks
+ * backwards and the floor and GPS trail rewind with him. Same scroll position, same picture.
+ */
+const FLOOR_PER_PX = 0.0035;
+/** Distance covered by one loop of each clip (world units). The legs are driven by distance walked, not time. */
+const STRIDE = [1, 1.4, 2.2, 3.4];
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -70,16 +84,19 @@ export function Figure({ reduced }: { reduced: boolean }) {
   const { scene, animations } = useGLTF(MODEL_URL);
   const rootRef = useRef<THREE.Group>(null);
   const floorRef = useRef<FloorHandle>(null);
+  const trailRef = useRef<TrailHandle>(null);
   const camera = useThree((s) => s.camera);
 
   // Swap the model's own materials for the contour-line look.
   const look = useMemo(() => {
     const materials: THREE.Material[] = [];
     const found: { body?: THREE.ShaderMaterial } = {};
+    const face: THREE.Object3D[] = [];
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       mesh.frustumCulled = false; // animated skin can leave its rest-pose bounds
+      if (mesh.name === "Eyes" || mesh.name === "Eyebrows") face.push(mesh);
       if (mesh.name === "Eyes") mesh.material = new THREE.MeshBasicMaterial({ color: FILL });
       else if (mesh.name === "Eyebrows") mesh.material = new THREE.MeshBasicMaterial({ color: ACCENT });
       else mesh.material = found.body = makeLineMaterial(mesh.geometry, ACCENT, FILL);
@@ -87,7 +104,7 @@ export function Figure({ reduced }: { reduced: boolean }) {
     });
     const box = new THREE.Box3().setFromObject(scene);
     const raw = box.max.y - box.min.y;
-    return { materials, uniforms: found.body?.uniforms, scale: HEIGHT / raw, footY: (-box.min.y / raw) * HEIGHT };
+    return { materials, face, uniforms: found.body?.uniforms, scale: HEIGHT / raw, footY: (-box.min.y / raw) * HEIGHT };
   }, [scene]);
 
   const bones = useMemo(() => {
@@ -116,12 +133,15 @@ export function Figure({ reduced }: { reduced: boolean }) {
   // Everything that changes every frame lives in a ref: no React re-renders while animating.
   const st = useRef({
     started: false,
+    time: 0, // our own clock, see the render loop
+    bornAt: 0,
     lastScroll: 0,
     lastScrollAt: 0,
     scrollVel: 0,
     gait: 0 as Gait,
     gaitSince: 0,
     floor: 0,
+    phase: 0, // where the legs are in the stride (loops), from distance walked
     lookYaw: 0,
     lookPitch: 0,
     current: null as THREE.AnimationAction | null,
@@ -139,8 +159,10 @@ export function Figure({ reduced }: { reduced: boolean }) {
 
   // Shader settings the render loop updates every frame (time, scan on/off).
   const uniformsRef = useRef(look.uniforms);
+  const faceRef = useRef(look.face);
   useEffect(() => {
     uniformsRef.current = look.uniforms;
+    faceRef.current = look.face;
   }, [look]);
 
   useEffect(() => {
@@ -151,20 +173,17 @@ export function Figure({ reduced }: { reduced: boolean }) {
     };
   }, [look]);
 
-  useFrame((state, rawDt) => {
+  useFrame((_, rawDt) => {
     const fadeTo = (name: Clip, once: boolean, fade = 0.3, timeScale = 1) => {
       const s = st.current;
       if (s.currentName === name) return;
       const next = actionsRef.current[name];
       if (!next) return;
       next.reset();
-      // Walk → jog → sprint: start the new clip at the same point in the stride, so the legs don't jump.
-      if (s.current && LOCOMOTION.has(name) && LOCOMOTION.has(s.currentName)) {
-        next.time = (s.current.time / s.current.getClip().duration) * next.getClip().duration;
-      }
       next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
       next.clampWhenFinished = once;
-      next.timeScale = timeScale;
+      // Walk, jog and sprint don't play by the clock: their frame is set from distance walked (below).
+      next.timeScale = LOCOMOTION.has(name) ? 0 : timeScale;
       next.fadeIn(fade).play();
       s.current?.fadeOut(fade);
       s.current = next;
@@ -176,12 +195,19 @@ export function Figure({ reduced }: { reduced: boolean }) {
 
     const s = st.current;
     const dt = Math.min(rawDt, 1 / 20);
-    const t = state.clock.elapsedTime;
+    // Our own clock, not state.clock: R3F resets its clock to 0 whenever rendering pauses and
+    // resumes (we pause past the intro). Timestamps saved before the pause (gait change, gesture
+    // start) would then be "in the future", and he'd keep walking after you stop scrolling.
+    // This one only adds up frame times, so it never goes backwards (and freezes while paused).
+    s.time += dt;
+    const t = s.time;
     const now = performance.now();
 
     if (!s.started) {
       s.started = true;
+      s.bornAt = t;
       s.lastScroll = window.scrollY;
+      s.floor = reduced ? 0 : Math.max(window.scrollY, 0) * FLOOR_PER_PX; // loaded mid-page: start there, no walk-in
       fadeTo("Idle_Loop", false, 0);
     }
 
@@ -204,8 +230,18 @@ export function Figure({ reduced }: { reduced: boolean }) {
       }
     }
     const moving = s.gait > 0;
-    if (!reduced) s.floor += Math.abs(dy) * FLOOR_PER_PX;
+    // Walked distance follows the scroll position, smoothed like the camera so wheel steps glide.
+    const walkedBefore = s.floor;
+    if (!reduced) s.floor = damp(s.floor, Math.max(scrollY, 0) * FLOOR_PER_PX, 7, dt);
+    // Legs: one stride per STRIDE units walked, the same phase for walk/jog/sprint so switching
+    // gait doesn't jump. Walking back (scrolling up) runs the stride backwards; stopping holds it.
+    s.phase += (s.floor - walkedBefore) / STRIDE[Math.max(s.gait, 1)];
+    for (const name of LOCOMOTION) {
+      const action = actionsRef.current[name];
+      if (action) action.time = (((s.phase % 1) + 1) % 1) * action.getClip().duration;
+    }
     floorRef.current?.setOffset(s.floor);
+    trailRef.current?.setWalked(s.floor); // drops a GPS reading every few steps
 
     // --- 2. Reactions: clicks and idle fidgets
     let shot = s.shot;
@@ -237,13 +273,24 @@ export function Figure({ reduced }: { reduced: boolean }) {
     else if (shot?.kind === "talk") fadeTo("Idle_Talking_Loop", false, 0.35);
     else fadeTo(GAIT_CLIP[s.gait], false, moving ? 0.3 : 0.4);
 
+    // --- 4. Build-up on load (feet to head, grid spreading out from under him), and at the end
+    // of the intro the body dissolves from the feet up as the camera pulls away, leaving only
+    // the GPS trail of the route he walked (Trail.tsx) for the last shot.
+    const born = reduced ? 1 : clamp((t - s.bornAt - 0.2) / REVEAL_DUR, 0, 1);
+    const reveal = 1 - Math.pow(1 - born, 3); // ease out
+    const dissolve = reduced ? 0 : smoothstep(introProgress(scrollY), 0.8, 0.92) * 1.08;
     const uniforms = uniformsRef.current;
     if (uniforms) {
       uniforms.uTime.value = t;
       uniforms.uScan.value = reduced ? 0 : 1;
+      uniforms.uReveal.value = born >= 1 ? 1.2 : -0.04 + reveal * 1.1;
+      uniforms.uDissolve.value = dissolve;
     }
+    const faceOn = reveal * 1.1 > HEAD_H && dissolve < HEAD_H;
+    faceRef.current.forEach((m) => (m.visible = faceOn));
+    floorRef.current?.setGrow(born >= 1 ? 99 : smoothstep(born, 0.05, 0.9) * 8);
 
-    // --- 4. Head, neck and chest turn toward the cursor (or the phone's tilt, or a slow drift).
+    // --- 5. Head, neck and chest turn toward the cursor (or the phone's tilt, or a slow drift).
     const [target, headPos, dir] = s.v;
     const auto = input.source === "auto";
     s.ndc.set(auto ? Math.sin(t * 0.35) * 0.6 : input.x, auto ? 0.1 + Math.sin(t * 0.23) * 0.3 : input.y);
@@ -286,6 +333,8 @@ export function Figure({ reduced }: { reduced: boolean }) {
   return (
     <group>
       <Floor ref={floorRef} color={ACCENT} />
+      {!reduced && <Dust color={ACCENT} />}
+      {!reduced && <Trail ref={trailRef} color={ACCENT} />}
       {/* Invisible hit area: the only thing the pointer raycasts against. */}
       <mesh
         visible={false}
