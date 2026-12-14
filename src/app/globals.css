@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * `static-hero:` = the plain one-screen hero instead of the pinned 3D intro. Used when the visitor
+ * asks for reduced motion, or when the device has no GPU (the inline check in app/layout.tsx adds
+ * `no-3d` to <html>; drawing the 3D on the CPU would freeze the page).
+ */
+@custom-variant static-hero {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where(.no-3d, .no-3d *) {
+    @slot;
+  }
+}
+
 /* Design tokens. Change the accent here and it updates everywhere. */
 @theme {
   --color-bg: #0b0b0f;

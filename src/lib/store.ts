@@ -7,6 +7,8 @@ type State = {
   parked: boolean;
   /** Pointer is over the character (cursor grows). */
   hoverCharacter: boolean;
+  /** No GPU (or WebGL failed): no 3D, static hero. See NO_GPU_CHECK in app/layout.tsx. */
+  no3d: boolean;
   /** Gyroscope state on touch devices. */
   gyro: "unknown" | "needs-permission" | "on" | "unavailable";
   set: (p: Partial<Omit<State, "set">>) => void;
@@ -20,6 +22,7 @@ export const useStore = create<State>((set) => ({
   sceneReady: false,
   parked: false,
   hoverCharacter: false,
+  no3d: false,
   gyro: "unknown",
   set: (p) => set(p),
 }));

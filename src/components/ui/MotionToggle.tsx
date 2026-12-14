@@ -7,7 +7,8 @@ import { useStore } from "@/lib/store";
 export function MotionToggle() {
   const gyro = useStore((s) => s.gyro);
   const set = useStore((s) => s.set);
-  if (gyro !== "needs-permission") return null;
+  const no3d = useStore((s) => s.no3d);
+  if (gyro !== "needs-permission" || no3d) return null;
 
   const enable = async () => {
     try {

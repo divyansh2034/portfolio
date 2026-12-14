@@ -11,7 +11,7 @@ import { profile } from "@/data/profile";
  */
 export function IntroWords() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden motion-reduce:hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden static-hero:hidden">
       {profile.highlights.map((h) => (
         <p
           key={h.big}

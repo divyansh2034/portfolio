@@ -87,7 +87,9 @@ export default function Scene() {
           frameloop={parked ? "never" : "always"}
           dpr={dpr}
           camera={{ fov: 46, position: [0, 1, 3], near: 0.05, far: 60 }}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+          // failIfMajorPerformanceCaveat: refuse to draw on the CPU (no GPU); the error boundary then
+          // switches to the static hero. Backup for the inline check in app/layout.tsx.
+          gl={{ antialias: true, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true }}
         >
           {/* Drops resolution on slow GPUs to hold the frame rate; never above 2x. */}
           <PerformanceMonitor

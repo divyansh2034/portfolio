@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { CARD_TIMES } from "@/lib/introTimes";
+import { useStore } from "@/lib/store";
 
 /**
  * Scroll animations (GSAP ScrollTrigger): content fading up into view, and the hero intro timeline. Renders nothing.
@@ -14,6 +15,8 @@ import { CARD_TIMES } from "@/lib/introTimes";
  */
 export function ScrollReveal() {
   const reduced = useReducedMotion();
+  // No GPU: static hero, so no pinned intro timeline (see app/layout.tsx). Re-runs if WebGL fails late.
+  const no3d = useStore((s) => s.no3d);
 
   useEffect(() => {
     if (reduced) return;
@@ -29,6 +32,8 @@ export function ScrollReveal() {
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
         });
       });
+
+      if (no3d || document.documentElement.classList.contains("no-3d")) return;
 
       // The pinned 3D intro: the title leaves, then each highlight card floats in and out.
       // Scrubbed = tied to the scroll position over the whole hero, like the 3D camera path.
@@ -62,7 +67,7 @@ export function ScrollReveal() {
       tl.set({}, {}, 1); // timeline length = 1, so positions above read as intro progress
     });
     return () => ctx.revert();
-  }, [reduced]);
+  }, [reduced, no3d]);
 
   return null;
 }

@@ -9,14 +9,18 @@ import { useStore } from "@/lib/store";
 const loadScene = () => import("./Scene");
 const Scene = dynamic(loadScene, { ssr: false });
 
-/** If WebGL fails (old device, disabled GPU), hide the loader and keep the page working. */
+/**
+ * If WebGL fails (old device, no GPU), hide the loader, switch to the static hero and keep the
+ * page working. Normally the inline check in app/layout.tsx catches "no GPU" before this loads.
+ */
 class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch() {
-    useStore.getState().set({ sceneReady: true });
+    document.documentElement.classList.add("no-3d");
+    useStore.getState().set({ sceneReady: true, no3d: true });
   }
   render() {
     return this.state.failed ? null : this.props.children;
@@ -40,8 +44,10 @@ export function SceneLoader() {
       else stopGyro = startGyroInput(() => useStore.getState().set({ gyro: "on" }));
     }
 
-    if (!("WebGLRenderingContext" in window)) {
-      useStore.getState().set({ sceneReady: true }); // no 3D possible: hide loader, page still works
+    // No GPU (inline check in app/layout.tsx) or no WebGL at all: don't even download three.js.
+    if (document.documentElement.classList.contains("no-3d") || !("WebGLRenderingContext" in window)) {
+      document.documentElement.classList.add("no-3d");
+      useStore.getState().set({ sceneReady: true, no3d: true }); // hide loader, static hero
       return () => {
         stopPointer();
         stopGyro();
