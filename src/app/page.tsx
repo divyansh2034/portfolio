@@ -9,7 +9,6 @@ import { Contact } from "@/components/sections/Contact";
 import { SceneLoader } from "@/components/three/SceneLoader";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { Cursor } from "@/components/ui/Cursor";
-import { IntroWords } from "@/components/ui/IntroWords";
 
 /** Structured data so search engines understand this page is about a person. */
 const personJsonLd = {
@@ -32,8 +31,6 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
-      {/* Before the 3D canvas, so the canvas (and the figure) paints on top of the giant words. */}
-      <IntroWords />
       <SceneLoader />
       <ScrollReveal />
       <Cursor />

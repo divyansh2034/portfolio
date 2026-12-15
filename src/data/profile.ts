@@ -38,11 +38,10 @@ export const profile = {
 
   /**
    * Short facts that float in while you scroll through the 3D intro. Restated from Experience below.
-   * `big` is the giant outlined word drifting behind the figure for that chapter.
    */
   highlights: [
-    { big: "30K+", label: "React Native", text: "Own the expense-management app for 30K+ employees, from design to release." },
-    { big: "92%", label: "IISc research", text: "Financial fraud detection; helped improve model accuracy up to 92%." },
+    { label: "React Native", text: "Own the expense-management app for 30K+ employees, from design to release." },
+    { label: "IISc research", text: "Financial fraud detection; helped improve model accuracy up to 92%." },
   ],
 
   /** Set `available: true` after you put a phone-free resume at public/resume.pdf. */
@@ -74,6 +73,7 @@ export const profile = {
       ],
       points: [
         "Own the React Native expense-management app end to end for 30K+ employees: every feature from design handoff through API integration, releases and production monitoring.",
+        "Set up Sentry error monitoring and the CI/CD pipeline for the iOS and Android builds.",
         "Built GPS-based travel reimbursement: an on-device Kalman filter smooths noisy GPS points and rejects drift jumps, so payouts match the route actually travelled instead of inflated readings.",
         "Built OCR bill scanning and guided claim-correction flows after finding that 78% of fixable rejected claims were never corrected; integrated AI checks (duplicate detection, anomaly and fraud-risk scoring) via REST APIs.",
         "Part of the production on-call rotation: triage incidents, ship hotfixes and follow through on root-cause fixes.",
@@ -187,7 +187,7 @@ export const profile = {
     { name: "AI & ML", items: ["LLMs / Ollama", "OCR", "OpenCV", "TensorFlow"] },
     {
       name: "Tools & Other",
-      items: ["Docker", "Git", "Postman", "Linear", "Metabase", "C++", "Java", "System Design", "DSA"],
+      items: ["Docker", "Git", "CI/CD", "Sentry", "Postman", "Linear", "Metabase", "C++", "Java", "System Design", "DSA"],
     },
   ] satisfies SkillGroup[],
 
