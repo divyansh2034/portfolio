@@ -46,9 +46,6 @@ export function ScrollReveal() {
       tl.to("[data-intro='title']", { autoAlpha: 0, y: -70, duration: 0.07, ease: "power2.in" }, 0.04);
       tl.fromTo("[data-intro='progress']", { scaleY: 0 }, { scaleY: 1, ease: "none", duration: 1 }, 0);
       tl.to("[data-intro='skip']", { autoAlpha: 0, duration: 0.04 }, 0.86);
-      // Key for the GPS trail on the floor: from the Kalman chapter (the last one) until the scene fades out.
-      tl.fromTo("[data-intro='legend']", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, CARD_TIMES[2][0]);
-      tl.to("[data-intro='legend']", { autoAlpha: 0, duration: 0.03 }, 0.95);
       gsap.utils.toArray<HTMLElement>("[data-intro-card]").forEach((card, i) => {
         const [inAt, outAt] = CARD_TIMES[i] ?? CARD_TIMES[CARD_TIMES.length - 1];
         tl.fromTo(card, { autoAlpha: 0, y: 50, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.04 }, inAt);

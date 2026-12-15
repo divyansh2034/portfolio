@@ -9,7 +9,7 @@ import { CARD_TIMES } from "@/lib/introTimes";
 const CHAPTER_AT = CARD_TIMES.map(([inAt]) => inAt);
 
 /** Where each highlight card floats in (desktop). On phones they all appear in the same spot, one at a time. */
-const CARD_SPOT = ["md:right-[7%] md:top-[24%]", "md:right-[9%] md:top-[52%]", "md:left-[7%] md:top-[38%]"];
+const CARD_SPOT = ["md:right-[7%] md:top-[24%]", "md:right-[9%] md:top-[52%]"];
 
 /**
  * A tall section whose content is pinned (sticky) while you scroll through it. The 3D scene
@@ -69,7 +69,7 @@ export function Hero() {
 
           <ul
             aria-label="Highlights"
-            className="static-hero:mt-12 static-hero:grid static-hero:gap-4 static-hero:pb-16 md:static-hero:max-w-2xl md:static-hero:grid-cols-3"
+            className="static-hero:mt-12 static-hero:grid static-hero:gap-4 static-hero:pb-16 md:static-hero:max-w-2xl md:static-hero:grid-cols-2"
           >
             {profile.highlights.map((h, i) => (
               <li
@@ -102,23 +102,6 @@ export function Hero() {
               style={{ top: `${at * 100}%` }}
             />
           ))}
-        </div>
-
-        {/* Key for the GPS trail drawn on the floor (three/Trail.tsx). Appears with the Kalman chapter. */}
-        <div
-          aria-hidden
-          data-intro="legend"
-          className="invisible absolute inset-x-4 top-32 flex justify-center gap-4 font-display text-[10px] tracking-[0.18em] text-muted uppercase opacity-0 md:inset-x-auto md:top-auto md:bottom-7 md:left-8 md:gap-6 md:text-[11px] static-hero:hidden"
-        >
-          <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-fg" /> Raw GPS
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-[#ff5f57]" /> Rejected jump
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-[3px] w-4 rounded-full bg-accent" /> Kalman filter
-          </span>
         </div>
 
         <a

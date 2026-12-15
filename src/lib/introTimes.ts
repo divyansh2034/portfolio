@@ -6,7 +6,6 @@
  * (ScrollReveal, Hero) must not pull three.js into the first download.
  */
 export const CARD_TIMES: [number, number][] = [
-  [0.12, 0.28],
-  [0.33, 0.47],
-  [0.62, 0.84], // Kalman: later and longer, over the shots where the GPS trail on the floor is in view
+  [0.14, 0.36],
+  [0.5, 0.76],
 ];

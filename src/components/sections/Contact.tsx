@@ -12,7 +12,7 @@ export function Contact() {
       className="mx-auto flex min-h-[80dvh] max-w-6xl flex-col justify-center px-6 py-28"
     >
       <p className="mb-6 font-display text-xs uppercase tracking-[0.25em] text-muted">
-        <span className="text-accent">06</span> · Contact
+        <span className="text-accent">05</span> · Contact
       </p>
       <h2
         data-reveal

@@ -9,7 +9,6 @@ import { useStore } from "@/lib/store";
 import { makeLineMaterial } from "./lineMaterial";
 import { Floor, type FloorHandle } from "./Floor";
 import { Dust } from "./Dust";
-import { Trail, type TrailHandle } from "./Trail";
 import { introProgress } from "@/lib/choreo";
 
 /**
@@ -62,7 +61,7 @@ const LOCOMOTION = new Set<string>(GAIT_CLIP.slice(1));
 /**
  * How far he has walked (world units) per pixel scrolled. Walked distance is tied to the scroll
  * *position*, not added up from scroll movement: scrolling back up rewinds it, so he walks
- * backwards and the floor and GPS trail rewind with him. Same scroll position, same picture.
+ * backwards and the floor rewinds with him. Same scroll position, same picture.
  */
 const FLOOR_PER_PX = 0.0035;
 /** Distance covered by one loop of each clip (world units). The legs are driven by distance walked, not time. */
@@ -84,7 +83,6 @@ export function Figure({ reduced }: { reduced: boolean }) {
   const { scene, animations } = useGLTF(MODEL_URL);
   const rootRef = useRef<THREE.Group>(null);
   const floorRef = useRef<FloorHandle>(null);
-  const trailRef = useRef<TrailHandle>(null);
   const camera = useThree((s) => s.camera);
 
   // Swap the model's own materials for the contour-line look.
@@ -241,7 +239,6 @@ export function Figure({ reduced }: { reduced: boolean }) {
       if (action) action.time = (((s.phase % 1) + 1) % 1) * action.getClip().duration;
     }
     floorRef.current?.setOffset(s.floor);
-    trailRef.current?.setWalked(s.floor); // drops a GPS reading every few steps
 
     // --- 2. Reactions: clicks and idle fidgets
     let shot = s.shot;
@@ -274,8 +271,7 @@ export function Figure({ reduced }: { reduced: boolean }) {
     else fadeTo(GAIT_CLIP[s.gait], false, moving ? 0.3 : 0.4);
 
     // --- 4. Build-up on load (feet to head, grid spreading out from under him), and at the end
-    // of the intro the body dissolves from the feet up as the camera pulls away, leaving only
-    // the GPS trail of the route he walked (Trail.tsx) for the last shot.
+    // of the intro the body dissolves from the feet up as the camera pulls away.
     const born = reduced ? 1 : clamp((t - s.bornAt - 0.2) / REVEAL_DUR, 0, 1);
     const reveal = 1 - Math.pow(1 - born, 3); // ease out
     const dissolve = reduced ? 0 : smoothstep(introProgress(scrollY), 0.8, 0.92) * 1.08;
@@ -334,7 +330,6 @@ export function Figure({ reduced }: { reduced: boolean }) {
     <group>
       <Floor ref={floorRef} color={ACCENT} />
       {!reduced && <Dust color={ACCENT} />}
-      {!reduced && <Trail ref={trailRef} color={ACCENT} />}
       {/* Invisible hit area: the only thing the pointer raycasts against. */}
       <mesh
         visible={false}

@@ -10,7 +10,7 @@ export function Skills() {
       aria-labelledby="skills-title"
       className="mx-auto max-w-6xl px-6 py-28 md:py-40"
     >
-      <SectionHeading id="skills-title" index="05" eyebrow="Skills" title="What I work with" />
+      <SectionHeading id="skills-title" index="04" eyebrow="Skills" title="What I work with" />
       <MagneticTags groups={profile.skills} />
     </section>
   );

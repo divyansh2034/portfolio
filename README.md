@@ -37,7 +37,6 @@ To test the real thing (smooth scroll, lazy 3D, Lighthouse), use `npm run build 
 | Cards that float in during the 3D intro | `highlights` |
 | About paragraphs | `about` (one string per paragraph) |
 | Jobs | `experience`: each job has `roles` (title + dates) and `points` (bullets) |
-| Kalman deep-dive card | `featured` |
 | Project cards | `projects`: the first one is shown full width |
 | Skill tags | `skills`: groups of tags |
 | Education, awards | `education`, `achievements` |
@@ -60,7 +59,6 @@ Copy one of the objects in `projects` and change the fields. `slug` must be uniq
 The lime accent (`#c8ff3c`) is defined in [`src/app/globals.css`](src/app/globals.css) (`--color-accent`), and all Tailwind classes such as `text-accent` follow it. A few places can't read CSS variables, so change these by hand too:
 
 - `src/components/three/Scene.tsx` (rim light color)
-- `src/components/ui/KalmanVisual.tsx` (`ACCENT` and one `rgba(200,255,60,…)`)
 - `src/components/ui/TiltCard.tsx` and `src/components/sections/Experience.tsx` (`rgb(200 255 60 …)`)
 - `src/app/globals.css` (background glow `rgb(200 255 60 / 0.07)`)
 - `src/app/opengraph-image.tsx` and `src/app/icon.svg`
@@ -80,20 +78,19 @@ src/
 ├─ data/profile.ts          ← all content
 public/models/figure.glb    the 3D figure with its animations (440 KB)
 ├─ components/
-│  ├─ sections/             Hero, About, Experience, FeaturedWork, Projects, Skills, Contact
+│  ├─ sections/             Hero, About, Experience, Projects, Skills, Contact
 │  ├─ three/
 │  │  ├─ SceneLoader.tsx    decides when to load the 3D (see Performance)
 │  │  ├─ Scene.tsx          canvas, lights, camera rig
 │  │  ├─ Figure.tsx         loads the model; look-at, reactions, walking with the scroll
 │  │  ├─ lineMaterial.ts    the contour-line shader
 │  │  └─ Floor.tsx          grid floor that slides under his feet
-│  ├─ ui/                   Nav, Button, Cursor, TiltCard, MagneticTags, KalmanVisual, loaders
+│  ├─ ui/                   Nav, Button, Cursor, TiltCard, MagneticTags, loaders
 │  └─ ScrollReveal.tsx      GSAP ScrollTrigger fade-in reveals
 └─ lib/
    ├─ store.ts              shared state between the page and the 3D scene (zustand)
    ├─ input.ts              mouse and gyroscope → "where to look"
    ├─ choreo.ts             the intro's camera path, keyed to scroll progress
-   ├─ kalman.ts             the Kalman filter used by the GPS demo
    └─ useReducedMotion.ts   media-query hooks
 ```
 
@@ -128,7 +125,6 @@ Lighthouse (production build on localhost, Lighthouse defaults), Performance / A
 
 - **three.js loads lazily:** it's in its own chunk (~900 KB minified), loaded once the browser is idle after the first paint (at most 1 s later), so the text and buttons are usable first. The 3D scene fades in when ready (mobile blocking time ~110–140 ms on a throttled CPU).
 - **No WebGL "support test":** creating a throwaway WebGL context to check support cost ~1.3 s of main-thread time. An error boundary handles failure instead.
-- **The Kalman canvas starts only when it's near the screen:** creating its context during load cost ~300 ms.
 - **Cheap grain:** a 5.5 KB noise tile in the background instead of a full-screen SVG filter overlay. There's also no `backdrop-filter` blur: together these cut load-time main-thread work from ~560 ms to ~150 ms.
 - **Rendering:** pixel ratio capped at 2 and lowered automatically on slow GPUs (drei `PerformanceMonitor`). The canvas stops rendering once the intro is over. Mouse moves never cause React re-renders (they're read from a plain object inside the render loop).
 

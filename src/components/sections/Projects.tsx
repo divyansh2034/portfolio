@@ -11,7 +11,7 @@ export function Projects() {
       aria-labelledby="projects-title"
       className="mx-auto max-w-6xl px-6 py-28 md:py-40"
     >
-      <SectionHeading id="projects-title" index="04" eyebrow="Projects" title="Things I've built" />
+      <SectionHeading id="projects-title" index="03" eyebrow="Projects" title="Things I've built" />
       <ul className="grid gap-5 md:grid-cols-2">
         {profile.projects.map((p, i) => (
           <li key={p.slug} data-reveal className={i === 0 ? "md:col-span-2" : ""}>

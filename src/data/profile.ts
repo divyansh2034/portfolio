@@ -43,8 +43,6 @@ export const profile = {
   highlights: [
     { big: "30K+", label: "React Native", text: "Own the expense-management app for 30K+ employees, from design to release." },
     { big: "92%", label: "IISc research", text: "Financial fraud detection; helped improve model accuracy up to 92%." },
-    // Third on purpose: its chapter is the shot from behind him, where the GPS trail on the floor is in view.
-    { big: "Kalman", label: "Kalman filter", text: "GPS reimbursements that pay for the route actually travelled." },
   ],
 
   /** Set `available: true` after you put a phone-free resume at public/resume.pdf. */
@@ -93,17 +91,6 @@ export const profile = {
       ],
     },
   ] satisfies Job[],
-
-  featured: {
-    eyebrow: "Featured work · Prosperr.io",
-    title: "Fair payouts from noisy GPS",
-    problem:
-      "Phone GPS jitters, and now and then jumps far off the road. Add up raw points and the trip distance comes out inflated, so the payout does too.",
-    solution:
-      "I built GPS-based travel reimbursement with an on-device Kalman filter. It smooths the noisy points and rejects drift jumps, so the payout matches the route actually travelled.",
-    stack: ["React Native", "TypeScript", "Kalman filter", "REST APIs"],
-    visualNote: "Illustration with made-up data and a simplified filter, not production code.",
-  },
 
   projects: [
     {

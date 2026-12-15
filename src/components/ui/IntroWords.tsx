@@ -1,7 +1,7 @@
 import { profile } from "@/data/profile";
 
 /**
- * Giant outlined words (30K+, Kalman, 92%) that drift across the screen *behind* the 3D figure,
+ * Giant outlined words (30K+, 92%) that drift across the screen *behind* the 3D figure,
  * one per intro chapter. ScrollReveal fades them in and slides them, tied to the scroll.
  *
  * Why a separate fixed layer and not inside the hero: the hero lives in <main>, which sits above
