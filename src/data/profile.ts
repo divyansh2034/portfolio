@@ -29,7 +29,11 @@ export type Project = {
   highlight?: string;
   stack: string[];
   links: Link[];
+  preview?: PreviewId;
 };
+
+/** Which looping preview sits at the top of a project card (see ui/ProjectPreviews.tsx). */
+export type PreviewId = "dreaming" | "llvm" | "triage" | "threat" | "virtuwave";
 
 export type SkillGroup = { name: string; items: string[] };
 
@@ -100,6 +104,7 @@ export const profile = {
   projects: [
     {
       slug: "the-dreaming",
+      preview: "dreaming",
       name: "The Dreaming",
       hook: "A village of LLM agents that forgets itself every night, and a detective game: find the one who remembers.",
       problem:
@@ -117,6 +122,7 @@ export const profile = {
     },
     {
       slug: "llvm-ir-diff-visualizer",
+      preview: "llvm",
       name: "LLVM IR Diff Visualizer",
       hook: "See exactly what an LLVM optimization pass does to your C++ code.",
       problem:
@@ -132,6 +138,7 @@ export const profile = {
     },
     {
       slug: "github-issue-triage-ai",
+      preview: "triage",
       name: "GitHub Issue Triage AI",
       hook: "Paste a GitHub issue, get a structured triage report in one click.",
       problem: "Maintainers spend a lot of time reading and labelling every new issue.",
@@ -146,6 +153,7 @@ export const profile = {
     },
     {
       slug: "threat-intelligence-system",
+      preview: "threat",
       name: "Threat Intelligence System",
       hook: "Scan a URL against four threat feeds, and auto-block it if it's dangerous.",
       problem:
@@ -166,6 +174,7 @@ export const profile = {
     },
     {
       slug: "virtuwave",
+      preview: "virtuwave",
       name: "VirtuWave",
       hook: "Play piano and drums in the air, using only your webcam.",
       problem: "Making music normally needs an instrument or a MIDI keyboard.",

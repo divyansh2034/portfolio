@@ -2,6 +2,7 @@ import { profile } from "@/data/profile";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { TiltCard } from "@/components/ui/TiltCard";
+import { ProjectPreview } from "@/components/ui/ProjectPreviews";
 
 export function Projects() {
   return (
@@ -17,6 +18,7 @@ export function Projects() {
           <li key={p.slug} data-reveal className={i === 0 ? "md:col-span-2" : ""}>
             <TiltCard>
             <article className="group flex h-full flex-col rounded-2xl border border-line bg-surface/85 p-6 transition-colors hover:border-accent/40 md:p-8">
+              {p.preview && <ProjectPreview id={p.preview} tall={i === 0} />}
               <header className="mb-4 flex items-start justify-between gap-4">
                 <div>
                   <h3 className="font-display text-2xl font-medium tracking-tight">{p.name}</h3>

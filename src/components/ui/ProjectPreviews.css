@@ -1,0 +1,207 @@
+/*
+ * Loops for the project previews (ProjectPreviews.tsx).
+ *
+ * `.pv` sets the timing: one loop = `--cycle` (set per preview), offset by `--d`. Each `.pv-*`
+ * class only picks the keyframes. Loops pause while the preview is off screen (no `data-playing`).
+ *
+ * An element's normal style is the "result" frame of its loop. With reduced motion the loops are
+ * switched off, so you see that frame standing still.
+ */
+.pv {
+  animation: var(--cycle, 8s) ease-in-out var(--d, 0s) infinite both;
+}
+[data-preview]:not([data-playing]) .pv {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- The Dreaming */
+.pv-bond {
+  animation-name: pv-bond;
+}
+.pv-bond-lost {
+  animation-name: pv-bond-lost;
+  opacity: 0;
+}
+.pv-bond-new {
+  animation-name: pv-bond-new;
+}
+.pv-wake {
+  animation-name: pv-wake;
+  opacity: 0;
+}
+.pv-lab1 {
+  animation-name: pv-lab1;
+  opacity: 0;
+}
+.pv-lab2 {
+  animation-name: pv-lab2;
+  opacity: 0;
+}
+.pv-lab3 {
+  animation-name: pv-lab3;
+}
+
+@keyframes pv-bond {
+  0% { opacity: 0; }
+  8%, 46% { opacity: 1; }
+  52%, 62% { opacity: 0; }
+  70%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes pv-bond-lost {
+  0% { opacity: 0; }
+  8%, 46% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+@keyframes pv-bond-new {
+  0%, 62% { opacity: 0; }
+  70%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes pv-wake {
+  0%, 46% { opacity: 0; }
+  50% { opacity: 0.1; }
+  58%, 100% { opacity: 0; }
+}
+@keyframes pv-lab1 {
+  0%, 45% { opacity: 1; }
+  47%, 99% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pv-lab2 {
+  0%, 46% { opacity: 0; }
+  48%, 58% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+@keyframes pv-lab3 {
+  0%, 59% { opacity: 0; }
+  62%, 98% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- LLVM IR diff */
+.pv-ir-gone {
+  animation-name: pv-ir-gone;
+  max-height: 0;
+  opacity: 0;
+}
+.pv-ir-new {
+  animation-name: pv-ir-new;
+  max-height: 1.7em;
+  background: rgb(200 255 60 / 0.1);
+  color: var(--color-accent);
+}
+.pv-count-before {
+  animation-name: pv-count-before;
+  opacity: 0;
+}
+.pv-count-after {
+  animation-name: pv-count-after;
+}
+
+@keyframes pv-ir-gone {
+  0%, 28% { max-height: 1.7em; opacity: 1; background: transparent; color: rgb(237 237 240 / 0.75); }
+  36%, 48% { max-height: 1.7em; opacity: 1; background: rgb(255 95 87 / 0.12); color: #ff8a84; }
+  58%, 92% { max-height: 0; opacity: 0; background: rgb(255 95 87 / 0.12); color: #ff8a84; }
+  100% { max-height: 1.7em; opacity: 1; background: transparent; color: rgb(237 237 240 / 0.75); }
+}
+@keyframes pv-ir-new {
+  0%, 50% { max-height: 0; opacity: 0; }
+  60%, 92% { max-height: 1.7em; opacity: 1; }
+  100% { max-height: 0; opacity: 0; }
+}
+@keyframes pv-count-before {
+  0%, 56% { opacity: 1; }
+  60%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pv-count-after {
+  0%, 58% { opacity: 0; }
+  62%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- Issue triage */
+.pv-type {
+  animation-name: pv-type;
+}
+.pv-press {
+  animation-name: pv-press;
+}
+
+@keyframes pv-type {
+  0% { opacity: 0; transform: translateX(-4px); }
+  4%, 88% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; }
+}
+@keyframes pv-press {
+  0%, 2% { transform: none; }
+  4% { transform: scale(0.9); }
+  7%, 100% { transform: none; }
+}
+
+/* ---------------------------------------------------------------- Threat intelligence */
+.pv-pending {
+  animation-name: pv-pending;
+  opacity: 0;
+}
+.pv-result {
+  animation-name: pv-result;
+}
+.pv-sev {
+  animation-name: pv-sev;
+}
+.pv-sink {
+  animation-name: pv-sink;
+}
+
+@keyframes pv-pending {
+  0%, 14% { opacity: 1; }
+  17%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pv-result {
+  0%, 15% { opacity: 0; }
+  18%, 94% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes pv-sev {
+  0%, 30% { transform: scaleX(0); }
+  44%, 94% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes pv-sink {
+  0%, 48% { opacity: 0; transform: translateY(6px); }
+  54%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- VirtuWave */
+/* Zone i's centre: 16px inset + (width - 32px) × (i + 0.5) / 12. */
+.pv-finger {
+  animation-name: pv-finger;
+  animation-timing-function: linear;
+  left: calc(16px + (100% - 32px) * 6.5 / 12);
+}
+.pv-key {
+  animation-name: pv-key;
+  animation-timing-function: ease-out;
+}
+
+@keyframes pv-finger {
+  0% { left: calc(16px + (100% - 32px) * 0.5 / 12); opacity: 0; }
+  3% { opacity: 1; }
+  80% { left: calc(16px + (100% - 32px) * 11.5 / 12); opacity: 1; }
+  88%, 100% { left: calc(16px + (100% - 32px) * 11.5 / 12); opacity: 0; }
+}
+/* Idle at 0% (that frame also shows before a key's first turn), lit at 1% when the fingertip arrives. */
+@keyframes pv-key {
+  0% { background: rgb(255 255 255 / 0.03); border-color: rgb(255 255 255 / 0.06); color: var(--color-muted); }
+  1% { background: rgb(200 255 60 / 0.28); border-color: rgb(200 255 60 / 0.6); color: var(--color-accent); }
+  11%, 100% { background: rgb(255 255 255 / 0.03); border-color: rgb(255 255 255 / 0.06); color: var(--color-muted); }
+}
