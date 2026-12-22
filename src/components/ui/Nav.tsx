@@ -1,4 +1,5 @@
 import { profile } from "@/data/profile";
+import { NavLinks } from "@/components/ui/NavLinks";
 
 const links = [
   { label: "About", href: "#about" },
@@ -25,19 +26,7 @@ export function Nav() {
             {profile.firstName}
             <span className="text-accent">.</span>
           </a>
-          <ul className="flex items-center gap-1 text-sm text-muted">
-            {links.map((l) => (
-              <li key={l.href} className={l.href === "#contact" ? "" : "hidden sm:block"}>
-                <a
-                  href={l.href}
-                  data-cursor="hover"
-                  className="rounded-full px-3 py-2 transition-colors hover:text-fg"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <NavLinks links={links} />
         </div>
       </nav>
     </>

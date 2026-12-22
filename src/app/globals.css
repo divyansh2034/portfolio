@@ -157,3 +157,26 @@ html.has-custom-cursor * {
     top: 94%;
   }
 }
+
+/*
+ * About text: each word goes from dim to full white as its line scrolls up the screen. Pure CSS
+ * (scroll-driven animations): no JavaScript, runs off the main thread. Browsers without support
+ * (Firefox for now) and reduced motion just show the text normally.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lit-word {
+      animation: lit-word linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 42%;
+    }
+  }
+}
+@keyframes lit-word {
+  from {
+    color: rgb(154 154 165 / 0.3);
+  }
+  to {
+    color: var(--color-fg);
+  }
+}

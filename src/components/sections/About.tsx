@@ -13,8 +13,15 @@ export function About() {
       <div className="md:w-3/5">
         <SectionHeading id="about-title" index="01" eyebrow="About" title="Hi, I'm Divyansh." />
         <div data-reveal className="space-y-5 text-lg text-pretty text-muted md:text-xl">
+          {/* Each word lights up as its line scrolls up the screen (CSS scroll-driven animation, see .lit-word). */}
           {profile.about.map((line) => (
-            <p key={line}>{line}</p>
+            <p key={line}>
+              {line.split(" ").map((word, i) => (
+                <span key={i} className="lit-word">
+                  {word}{" "}
+                </span>
+              ))}
+            </p>
           ))}
         </div>
 
