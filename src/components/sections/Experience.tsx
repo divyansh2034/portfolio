@@ -1,5 +1,9 @@
-import { profile } from "@/data/profile";
+import { profile, type Job } from "@/data/profile";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ExperienceStory } from "./ExperienceStory";
+
+/** Jobs whose bullets have phone screens are told as a scroll story; the rest stay a plain card. */
+const isStory = (job: Job) => job.points.some((p) => p.scene);
 
 export function Experience() {
   return (
@@ -9,10 +13,13 @@ export function Experience() {
       aria-labelledby="experience-title"
       className="mx-auto max-w-6xl px-6 py-28 md:py-40"
     >
-      <div className="md:ml-auto md:w-3/5">
-        <SectionHeading id="experience-title" index="02" eyebrow="Experience" title="Where I've worked" />
+      <SectionHeading id="experience-title" index="02" eyebrow="Experience" title="Where I've worked" />
+      {profile.experience.filter(isStory).map((job) => (
+        <ExperienceStory key={job.org} job={job} />
+      ))}
+      <div className="mt-24 md:mt-32 md:w-3/5">
         <ol className="relative space-y-10 border-l border-line pl-8">
-          {profile.experience.map((job) => (
+          {profile.experience.filter((job) => !isStory(job)).map((job) => (
             <li key={job.org} data-reveal className="relative">
               <span
                 aria-hidden
@@ -35,9 +42,9 @@ export function Experience() {
                 </header>
                 <ul className="space-y-3 text-muted">
                   {job.points.map((p) => (
-                    <li key={p} className="flex gap-3">
+                    <li key={p.text} className="flex gap-3">
                       <span aria-hidden className="mt-2.5 h-px w-3 shrink-0 bg-accent" />
-                      <span className="text-pretty">{p}</span>
+                      <span className="text-pretty">{p.text}</span>
                     </li>
                   ))}
                 </ul>

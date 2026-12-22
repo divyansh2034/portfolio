@@ -7,11 +7,16 @@ export type Link = { label: string; href: string };
 
 export type Role = { title: string; start: string; end: string };
 
+/** Which animated phone screen illustrates a bullet in Experience (see ui/PhoneScenes.tsx). */
+export type SceneId = "app" | "pipeline" | "route" | "scan" | "oncall";
+
+export type Point = { text: string; scene?: SceneId };
+
 export type Job = {
   org: string;
   location: string;
   roles: Role[];
-  points: string[];
+  points: Point[];
 };
 
 export type Project = {
@@ -72,11 +77,11 @@ export const profile = {
         { title: "Software Developer Intern", start: "Jan 2026", end: "Jun 2026" },
       ],
       points: [
-        "Own the React Native expense-management app end to end for 30K+ employees: every feature from design handoff through API integration, releases and production monitoring.",
-        "Set up Sentry error monitoring and the CI/CD pipeline for the iOS and Android builds.",
-        "Built GPS-based travel reimbursement: an on-device Kalman filter smooths noisy GPS points and rejects drift jumps, so payouts match the route actually travelled instead of inflated readings.",
-        "Built OCR bill scanning and guided claim-correction flows after finding that 78% of fixable rejected claims were never corrected; integrated AI checks (duplicate detection, anomaly and fraud-risk scoring) via REST APIs.",
-        "Part of the production on-call rotation: triage incidents, ship hotfixes and follow through on root-cause fixes.",
+        { text: "Own the React Native expense-management app end to end for 30K+ employees: every feature from design handoff through API integration, releases and production monitoring.", scene: "app" },
+        { text: "Set up Sentry error monitoring and the CI/CD pipeline for the iOS and Android builds.", scene: "pipeline" },
+        { text: "Built GPS-based travel reimbursement: an on-device Kalman filter smooths noisy GPS points and rejects drift jumps, so payouts match the route actually travelled instead of inflated readings.", scene: "route" },
+        { text: "Built OCR bill scanning and guided claim-correction flows after finding that 78% of fixable rejected claims were never corrected; integrated AI checks (duplicate detection, anomaly and fraud-risk scoring) via REST APIs.", scene: "scan" },
+        { text: "Part of the production on-call rotation: triage incidents, ship hotfixes and follow through on root-cause fixes.", scene: "oncall" },
       ],
     },
     {
@@ -86,8 +91,8 @@ export const profile = {
         { title: "Research Intern – Financial Fraud Detection", start: "May 2025", end: "Jun 2025" },
       ],
       points: [
-        "Developed financial fraud detection models using graph-based federated learning and differential privacy across distributed data sources.",
-        "Improved model accuracy up to 92% on real-world banking datasets with the research team.",
+        { text: "Developed financial fraud detection models using graph-based federated learning and differential privacy across distributed data sources." },
+        { text: "Improved model accuracy up to 92% on real-world banking datasets with the research team." },
       ],
     },
   ] satisfies Job[],

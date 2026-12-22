@@ -81,3 +81,79 @@ html.has-custom-cursor * {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Phone screens in Experience (components/ui/PhoneScenes.tsx). An element's normal style is its
+ * end state; these animations only play the way in (`both` holds the start during `--d`), so with
+ * reduced motion (durations cut to ~0 above) you see the finished screen.
+ */
+.ph-in {
+  animation: ph-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both;
+}
+.ph-pop {
+  animation: ph-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 0ms) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ph-grow {
+  animation: ph-grow 0.8s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0ms) both;
+  transform-origin: left;
+}
+.ph-growy {
+  animation: ph-growy 1.8s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0ms) both;
+  transform-origin: top;
+}
+.ph-draw {
+  stroke-dasharray: 1;
+  animation: ph-draw 1.6s cubic-bezier(0.45, 0, 0.25, 1) var(--d, 0ms) both;
+}
+.ph-out {
+  animation: ph-out 0.35s ease-in var(--d, 0ms) both;
+}
+.ph-scan {
+  animation: ph-scan 0.9s ease-in-out var(--d, 0ms) 3 alternate both;
+}
+
+@keyframes ph-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ph-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes ph-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ph-growy {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ph-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ph-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ph-scan {
+  from {
+    top: 4%;
+  }
+  to {
+    top: 94%;
+  }
+}
